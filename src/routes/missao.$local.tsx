@@ -77,7 +77,6 @@ function MissionPage() {
   const [finished, setFinished] = useState<{ correct: number; gain: Gain } | null>(null);
   const [missionCorrect, setMissionCorrect] = useState(0);
   const recent = useRef<string[]>([]);
-  const started = useRef(false);
 
   const mutation = useMutation({
     mutationFn: async (n: number) => {
@@ -100,13 +99,13 @@ function MissionPage() {
   });
 
   useEffect(() => {
-    if (!ready || started.current) return;
+    if (!ready) return;
     if (!isUnlocked(state, loc.id)) {
       void navigate({ to: "/" });
       return;
     }
-    started.current = true;
-    mutation.mutate(0);
+    // Re-run on remount: a fresh mutation observer starts idle and would otherwise spin forever.
+    if (mutation.isIdle && !item) mutation.mutate(0);
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function showGain(gain: Gain, unlocked: string[], prevLevel: number, newXp: number) {

@@ -70,7 +70,7 @@ function MapPage() {
                 <div
                   className={cn(
                     "flex h-full flex-col items-center rounded-2xl p-4 text-center transition",
-                    open ? "bg-card text-card-foreground shadow-pixel hover:-translate-y-1 hover:shadow-glow" : "bg-secondary/70 text-foreground/60",
+                    open ? "bg-card text-card-foreground shadow-pixel hover:-translate-y-1 hover:shadow-glow" : "bg-secondary text-foreground/60",
                   )}
                 >
                   <div className={cn("grid size-14 place-items-center rounded-2xl", open ? "bg-primary text-primary-foreground" : "bg-background/40")}>

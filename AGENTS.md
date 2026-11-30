@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Game rules (points, XP, levels, unlocks, achievements) live as pure functions in `src/lib/game/engine.ts`, tested in `src/test/engine.test.ts`. Why: logic stays testable apart from UI.
+- Player progress is stored in browser localStorage (`src/lib/game/store.tsx`) for now; no accounts. Why: single-player MVP without sign-in.
+- Questions and clinical cases are generated per request by the AI gateway (`openai/gpt-6.1-terra`, Responses, strict JSON schema) in `src/lib/tutor.server.ts`. Why: endless varied content; terra is allowed by the workspace retention policy.
