@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { Coins, Flame, Star, BarChart3 } from "lucide-react";
+import { Coins, Flame, Star, BarChart3, User } from "lucide-react";
 import { levelFromXp, xpForLevel } from "@/lib/game/engine";
 import { useGame } from "@/lib/game/store";
 
 export function Hud() {
-  const { state } = useGame();
+  const { state, user } = useGame();
   const level = levelFromXp(state.xp);
   const base = xpForLevel(level);
   const next = xpForLevel(level + 1);
@@ -32,6 +32,9 @@ export function Hud() {
           <span className="flex items-center gap-1 text-coin" title="Moedas"><Coins className="size-4" />{state.coins}</span>
           <span className="flex items-center gap-1 text-primary" title="Pontos"><Star className="size-4" />{state.points}</span>
           <span className="hidden items-center gap-1 text-destructive sm:flex" title="Sequência"><Flame className="size-4" />{state.streak}</span>
+          <Link to="/auth" className="flex items-center gap-1 rounded-lg bg-secondary px-2.5 py-1.5 text-foreground hover:bg-secondary/70" aria-label={user ? "Conta" : "Entrar"}>
+            <User className="size-4" /><span className="hidden sm:inline">{user ? "Conta" : "Entrar"}</span>
+          </Link>
           <Link to="/painel" className="flex items-center gap-1 rounded-lg bg-secondary px-2.5 py-1.5 text-foreground hover:bg-secondary/70" aria-label="Painel">
             <BarChart3 className="size-4" /><span className="hidden sm:inline">Painel</span>
           </Link>

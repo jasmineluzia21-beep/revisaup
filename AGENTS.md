@@ -31,5 +31,6 @@ use the editor.
 
 ## Project rules
 - Game rules (points, XP, levels, unlocks, achievements) live as pure functions in `src/lib/game/engine.ts`, tested in `src/test/engine.test.ts`. Why: logic stays testable apart from UI.
-- Player progress is stored in browser localStorage (`src/lib/game/store.tsx`) for now; no accounts. Why: single-player MVP without sign-in.
+- Player progress is cached in localStorage; accounts optional (see sync rule). Why: play works signed out.
 - Questions and clinical cases are generated per request by the AI gateway (`openai/gpt-6.1-terra`, Responses, strict JSON schema) in `src/lib/tutor.server.ts`. Why: endless varied content; terra is allowed by the workspace retention policy.
+- Signed-in players' progress syncs to `public.game_progress` (jsonb state per user) from `src/lib/game/store.tsx`; localStorage stays as offline cache, and on sign-in the save with more XP wins. Why: play without account, continue across browsers with one.

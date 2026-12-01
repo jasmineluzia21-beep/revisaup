@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as PainelRouteImport } from './routes/painel'
 import { Route as MissaoLocalRouteImport } from './routes/missao.$local'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PainelRoute = PainelRouteImport.update({
@@ -31,30 +37,34 @@ const MissaoLocalRoute = MissaoLocalRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/painel': typeof PainelRoute
   '/missao/$local': typeof MissaoLocalRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/painel': typeof PainelRoute
   '/missao/$local': typeof MissaoLocalRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/painel': typeof PainelRoute
   '/missao/$local': typeof MissaoLocalRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/painel' | '/missao/$local'
+  fullPaths: '/' | '/auth' | '/painel' | '/missao/$local'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/painel' | '/missao/$local'
-  id: '__root__' | '/' | '/painel' | '/missao/$local'
+  to: '/' | '/auth' | '/painel' | '/missao/$local'
+  id: '__root__' | '/' | '/auth' | '/painel' | '/missao/$local'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
   PainelRoute: typeof PainelRoute
   MissaoLocalRoute: typeof MissaoLocalRoute
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/painel': {
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
   PainelRoute: PainelRoute,
   MissaoLocalRoute: MissaoLocalRoute,
 }
