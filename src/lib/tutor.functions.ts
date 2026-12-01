@@ -9,6 +9,7 @@ const input = z.object({
   difficulty: z.number().int().min(1).max(3),
   reviewOf: z.string().max(200),
   avoid: z.array(z.string().max(400)).max(10),
+  complex: z.boolean().optional(),
 });
 
 export type TutorResult =

@@ -101,6 +101,7 @@ export interface GenInput {
   difficulty: number;
   reviewOf: string;
   avoid: string[];
+  complex?: boolean;
 }
 
 function baseContext(i: GenInput): string {
@@ -115,7 +116,16 @@ export async function makeQuestion(i: GenInput) {
   return ask(`${baseContext(i)}\nGere UMA questão de múltipla escolha (pode ser situação-problema curta).`, "question", questionSchema);
 }
 
+const COMPLEX_CASE = `Gere UM caso clínico COMPLEXO de emergência, integrado e de alta dificuldade, com paciente fictício que tem pelo menos 2 comorbidades relevantes que interagem com o quadro agudo (ex.: DM2 + DRC, IC + DPOC, gestante com hipertensão). Preencha patient, queixa principal, HDA, antecedentes (com medicações em uso), sinais vitais com instabilidade, exame físico e labs ("Aguardando resultados" se ainda não houver). Crie exatamente 5 steps, cada um com uma pergunta sobre MECANISMO:
+1) avaliação inicial/prioridade (ABCDE, gravidade) e o mecanismo fisiológico da instabilidade;
+2) hipótese diagnóstica principal frente aos diferenciais;
+3) interpretação de exames liberados (gasometria, eletrólitos, ECG, imagem) e a fisiopatologia que os explica;
+4) uma complicação ou reviravolta na evolução (piora, efeito adverso de fármaco, interação com a comorbidade) e seu mecanismo;
+5) princípios do manejo e mecanismo de ação do tratamento, considerando as comorbidades.
+newInfo do step 1 deve ser string vazia; nos demais, descreva as novas informações liberadas (resultados, evolução horas depois, resposta ao tratamento).`;
+
 export async function makeCase(i: GenInput) {
+  if (i.complex) return ask(`${baseContext(i)}\n${COMPLEX_CASE}`, "clinical_case", caseSchema);
   return ask(
     `${baseContext(i)}\nGere UM caso clínico progressivo com paciente fictício: patient (idade, sexo, contexto), queixa principal, HDA, antecedentes, sinais vitais, exame físico e labs ("Não solicitados ainda" se não houver). Crie exatamente 3 steps: 1) hipótese diagnóstica, 2) fisiopatologia/interpretação de exame, 3) princípios gerais de manejo e mecanismo do tratamento. newInfo do step 1 deve ser string vazia; nos demais, novas informações liberadas (ex.: resultado de exames, evolução).`,
     "clinical_case",

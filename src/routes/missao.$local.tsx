@@ -74,8 +74,9 @@ function MissionPage() {
   const [item, setItem] = useState<Item | null>(null);
   const [step, setStep] = useState(0);
   const [floats, setFloats] = useState<{ key: number; text: string }[]>([]);
-  const [finished, setFinished] = useState<{ correct: number; gain: Gain } | null>(null);
+  const [finished, setFinished] = useState<{ correct: number; total: number; gain: Gain } | null>(null);
   const [missionCorrect, setMissionCorrect] = useState(0);
+  const [missionAnswered, setMissionAnswered] = useState(0);
   const recent = useRef<string[]>([]);
 
   const mutation = useMutation({
@@ -83,7 +84,7 @@ function MissionPage() {
       const { topic, reviewOf } = pickTopic(state, loc, intro);
       const kind = loc.caseAt === n ? "case" : "question";
       const res = await gen({
-        data: { kind, focus: loc.focus, topic, difficulty: intro ? 1 : state.difficulty, reviewOf, avoid: recent.current },
+        data: { kind, focus: loc.focus, topic, difficulty: intro ? 1 : loc.complexCase && kind === "case" ? 3 : state.difficulty, reviewOf, avoid: recent.current, complex: kind === "case" && !!loc.complexCase },
       });
       if (res.kind === "error") throw new Error(res.error);
       return res.kind === "case"
@@ -133,6 +134,7 @@ function MissionPage() {
       return r.state;
     });
     if (correct) setMissionCorrect((c) => c + 1);
+    setMissionAnswered((a) => a + 1);
     if (gain) showGain(gain, unlocked, prevLevel, newXp);
   }
 
@@ -153,7 +155,7 @@ function MissionPage() {
         return r.state;
       });
       if (gain) {
-        setFinished({ correct: missionCorrect, gain });
+        setFinished({ correct: missionCorrect, total: missionAnswered, gain });
         showGain(gain, unlocked, prevLevel, newXp);
       }
       return;
@@ -193,13 +195,13 @@ function MissionPage() {
             <div className="rounded-2xl bg-card p-6 text-center text-card-foreground shadow-glow animate-in zoom-in-95">
               <Trophy className="mx-auto size-14 text-coin" />
               <h2 className="mt-3 font-display text-2xl">Missão concluída!</h2>
-              <p className="mt-1 text-muted-foreground">Você acertou {finished.correct} de {MISSION_LENGTH + (loc.caseAt !== null ? 2 : 0)} perguntas.</p>
+              <p className="mt-1 text-muted-foreground">Você acertou {finished.correct} de {finished.total} perguntas.</p>
               <p className="mt-3 font-bold">Recompensa especial: +{finished.gain.coins} moedas e +{finished.gain.xp} XP</p>
               {intro && <p className="mt-2 text-sm">A Biblioteca foi liberada. Suba de nível para abrir o resto do mapa.</p>}
               <div className="mt-5 flex flex-wrap justify-center gap-2">
                 <Button asChild size="lg"><Link to="/">Voltar ao mapa</Link></Button>
                 {!intro && (
-                  <Button size="lg" variant="outline" onClick={() => { setFinished(null); setIdx(0); setMissionCorrect(0); setItem(null); mutation.mutate(0); }}>
+                  <Button size="lg" variant="outline" onClick={() => { setFinished(null); setIdx(0); setMissionCorrect(0); setMissionAnswered(0); setItem(null); mutation.mutate(0); }}>
                     Nova missão aqui
                   </Button>
                 )}
@@ -208,7 +210,7 @@ function MissionPage() {
           ) : mutation.isPending || (!item && !mutation.isError) ? (
             <div className="grid place-items-center rounded-2xl bg-card p-10 text-card-foreground shadow-pixel">
               <Loader2 className="size-8 animate-spin text-primary" />
-              <p className="mt-3 text-sm text-muted-foreground">O professor está preparando {loc.caseAt === idx ? "um caso clínico" : "sua questão"}…</p>
+              <p className="mt-3 text-sm text-muted-foreground">O professor está preparando {loc.caseAt === idx ? (loc.complexCase ? "um caso clínico complexo (pode levar alguns segundos)" : "um caso clínico") : "sua questão"}…</p>
             </div>
           ) : mutation.isError ? (
             <div className="rounded-2xl bg-card p-6 text-center text-card-foreground shadow-pixel">

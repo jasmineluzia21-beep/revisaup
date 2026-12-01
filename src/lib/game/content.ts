@@ -7,6 +7,8 @@ export interface LocationInfo {
   focus: string;
   topics: string[];
   caseAt: number | null;
+  /** Generates a longer integrated case (5 stages, comorbidities, twist). */
+  complexCase?: boolean;
 }
 
 export const LOCATIONS: LocationInfo[] = [
@@ -81,6 +83,7 @@ export const LOCATIONS: LocationInfo[] = [
       "Insuficiência cardíaca descompensada",
     ],
     caseAt: 1,
+    complexCase: true,
   },
 ];
 
