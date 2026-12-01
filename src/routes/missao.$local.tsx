@@ -163,7 +163,7 @@ function MissionPage() {
     mutation.mutate(n);
   }
 
-  const title = intro ? "Missão introdutória: Diabetes tipo 2" : `Missão na ${loc.name}`;
+  const title = intro ? "Missão introdutória: Diabetes tipo 2" : `Missão ${["hospital", "laboratorio"].includes(loc.id) ? "no" : "na"} ${loc.name}`;
 
   return (
     <div className="min-h-screen">
