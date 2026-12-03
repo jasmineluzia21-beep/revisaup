@@ -38,3 +38,24 @@ export const generateItem = createServerFn({ method: "POST" })
       return { kind: "error", error: friendlyError(e) };
     }
   });
+
+export interface ReviewPage {
+  title: string;
+  summary: string;
+  sections: { heading: string; body: string }[];
+  memorize: string[];
+  sources: { name: string; updated: string }[];
+}
+
+export const generateReview = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ topic: z.string().min(2).max(120) }).parse(d))
+  .handler(async ({ data }): Promise<{ page: ReviewPage } | { error: string }> => {
+    const { makeReview, friendlyError } = await import("./tutor.server");
+    try {
+      const page = (await makeReview(data.topic)) as ReviewPage;
+      if (!page.sections.length) throw new Error("empty review");
+      return { page };
+    } catch (e) {
+      return { error: friendlyError(e) };
+    }
+  });

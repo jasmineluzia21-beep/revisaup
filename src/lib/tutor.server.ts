@@ -143,3 +143,50 @@ export function friendlyError(e: unknown): string {
   }
   return "O professor não conseguiu preparar a questão. Tente novamente.";
 }
+
+const reviewSchema = {
+  type: "object",
+  additionalProperties: false,
+  required: ["title", "summary", "sections", "memorize", "sources"],
+  properties: {
+    title: { type: "string" },
+    summary: { type: "string" },
+    sections: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["heading", "body"],
+        properties: { heading: { type: "string" }, body: { type: "string" } },
+      },
+    },
+    memorize: { type: "array", items: { type: "string" } },
+    sources: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["name", "updated"],
+        properties: { name: { type: "string" }, updated: { type: "string" } },
+      },
+    },
+  },
+} as const;
+
+export async function makeReview(topic: string) {
+  return ask(
+    `Escreva uma PÁGINA DE REVISÃO detalhada sobre "${topic}" para estudante que vai entrar no ciclo clínico. Ignore o limite de tamanho das questões: aqui as explicações devem ser completas (cada seção com 120-250 palavras, parágrafos separados por \\n).
+summary: 2-3 frases com a ideia central.
+sections, nesta ordem (adapte o título se o assunto for um fundamento ou exame):
+1) "Fisiologia normal" – como o sistema funciona normalmente;
+2) "Fisiopatologia" – a cadeia de mecanismos que leva à doença/alteração, passo a passo;
+3) "Manifestações explicadas pelo mecanismo" – cada sinal/sintoma ligado à sua causa;
+4) "Exames e o porquê das alterações" – critérios atuais apenas se você tiver certeza;
+5) "Farmacologia: mecanismos de ação" – classes principais, alvo e efeito adverso por mecanismo;
+6) "Na prática clínica" – como isso aparece no atendimento.
+memorize: 4-6 pontos curtos.
+sources: 2 a 5 fontes REAIS (protocolos brasileiros primeiro, depois OMS/OPAS e livros-texto) com edição/ano em "updated". Não invente nada.`,
+    "review_page",
+    reviewSchema,
+  );
+}

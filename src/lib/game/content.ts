@@ -93,3 +93,16 @@ export const INTRO_TOPIC = "Diabetes mellitus tipo 2";
 export function getLocation(id: string): LocationInfo | undefined {
   return LOCATIONS.find((l) => l.id === id);
 }
+
+export function topicSlug(topic: string): string {
+  return topic.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+/** Every topic of the map, grouped by location, for the review pages. */
+export function topicBySlug(slug: string): { topic: string; location: LocationInfo } | undefined {
+  for (const location of LOCATIONS) {
+    const topic = location.topics.find((t) => topicSlug(t) === slug);
+    if (topic) return { topic, location };
+  }
+  return undefined;
+}

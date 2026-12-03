@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as PainelRouteImport } from './routes/painel'
 import { Route as MissaoLocalRouteImport } from './routes/missao.$local'
+import { Route as RevisaoIndexRouteImport } from './routes/revisao/index'
+import { Route as RevisaoAssuntoRouteImport } from './routes/revisao/$assunto'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +36,32 @@ const MissaoLocalRoute = MissaoLocalRouteImport.update({
   path: '/missao/$local',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RevisaoIndexRoute = RevisaoIndexRouteImport.update({
+  id: '/revisao/',
+  path: '/revisao/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RevisaoAssuntoRoute = RevisaoAssuntoRouteImport.update({
+  id: '/revisao/$assunto',
+  path: '/revisao/$assunto',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/painel': typeof PainelRoute
   '/missao/$local': typeof MissaoLocalRoute
+  '/revisao/$assunto': typeof RevisaoAssuntoRoute
+  '/revisao/': typeof RevisaoIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/painel': typeof PainelRoute
   '/missao/$local': typeof MissaoLocalRoute
+  '/revisao/$assunto': typeof RevisaoAssuntoRoute
+  '/revisao': typeof RevisaoIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +69,34 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/painel': typeof PainelRoute
   '/missao/$local': typeof MissaoLocalRoute
+  '/revisao/$assunto': typeof RevisaoAssuntoRoute
+  '/revisao/': typeof RevisaoIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/painel' | '/missao/$local'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/painel'
+    | '/missao/$local'
+    | '/revisao/$assunto'
+    | '/revisao/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/painel' | '/missao/$local'
-  id: '__root__' | '/' | '/auth' | '/painel' | '/missao/$local'
+  to:
+    | '/'
+    | '/auth'
+    | '/painel'
+    | '/missao/$local'
+    | '/revisao/$assunto'
+    | '/revisao'
+  id:
+    | '__root__'
+    | '/'
+    | '/auth'
+    | '/painel'
+    | '/missao/$local'
+    | '/revisao/$assunto'
+    | '/revisao/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +104,8 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   PainelRoute: typeof PainelRoute
   MissaoLocalRoute: typeof MissaoLocalRoute
+  RevisaoAssuntoRoute: typeof RevisaoAssuntoRoute
+  RevisaoIndexRoute: typeof RevisaoIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,6 +138,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MissaoLocalRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/revisao/': {
+      id: '/revisao/'
+      path: '/revisao'
+      fullPath: '/revisao/'
+      preLoaderRoute: typeof RevisaoIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/revisao/$assunto': {
+      id: '/revisao/$assunto'
+      path: '/revisao/$assunto'
+      fullPath: '/revisao/$assunto'
+      preLoaderRoute: typeof RevisaoAssuntoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -107,6 +160,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   PainelRoute: PainelRoute,
   MissaoLocalRoute: MissaoLocalRoute,
+  RevisaoAssuntoRoute: RevisaoAssuntoRoute,
+  RevisaoIndexRoute: RevisaoIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
