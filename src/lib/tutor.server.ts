@@ -101,7 +101,7 @@ export interface GenInput {
   difficulty: number;
   reviewOf: string;
   avoid: string[];
-  complex?: boolean;
+  complex?: boolean | undefined;
 }
 
 function baseContext(i: GenInput): string {
