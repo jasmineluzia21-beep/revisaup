@@ -49,3 +49,12 @@ describe("dificuldade e níveis", () => {
     expect(levelFromXp(300)).toBe(3);
   });
 });
+
+import { mostMissedTopics } from "@/lib/game/engine";
+describe("assuntos mais errados", () => {
+  it("lista só assuntos com erro, do mais errado ao menos errado", () => {
+    const t = (correct: number, wrong: number) => ({ correct, wrong, pendingReview: false, lastMissed: "" });
+    const s = { ...initialState, topics: { A: t(5, 0), B: t(1, 1), C: t(0, 3), D: t(3, 1) } };
+    expect(mostMissedTopics(s).map((x) => x.topic)).toEqual(["C", "B", "D"]);
+  });
+});

@@ -205,3 +205,12 @@ export function weakTopics(s: GameState): string[] {
     .filter(([, t]) => t.pendingReview)
     .map(([k]) => k);
 }
+
+/** Topics the player misses most: at least one error, sorted by errors, then error rate. */
+export function mostMissedTopics(s: GameState, limit = 6): { topic: string; stat: TopicStat; rate: number }[] {
+  return Object.entries(s.topics)
+    .filter(([, t]) => t.wrong > 0)
+    .map(([topic, stat]) => ({ topic, stat, rate: stat.wrong / (stat.correct + stat.wrong) }))
+    .sort((a, b) => b.stat.wrong - a.stat.wrong || b.rate - a.rate)
+    .slice(0, limit);
+}

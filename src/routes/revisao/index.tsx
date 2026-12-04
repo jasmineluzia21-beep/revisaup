@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, BookOpen } from "lucide-react";
+import { ArrowLeft, BookOpen, Target } from "lucide-react";
 import { Hud } from "@/components/game/Hud";
 import { LOCATIONS, topicSlug } from "@/lib/game/content";
 
@@ -27,6 +27,10 @@ function RevisaoIndex() {
           <h1 className="font-display text-3xl text-foreground">Revisão por assunto</h1>
           <p className="mt-1 text-foreground/75">Escolha um assunto para ler os mecanismos explicados em detalhe, com referências.</p>
         </div>
+        <Link to="/revisao/erros" className="flex items-center gap-3 rounded-2xl bg-accent p-4 text-accent-foreground shadow-pixel hover:opacity-90">
+          <Target className="size-6 shrink-0" />
+          <span className="min-w-0"><strong className="block font-display">Meus pontos fracos</strong><span className="text-sm">Treine só os assuntos que você mais erra</span></span>
+        </Link>
         {LOCATIONS.map((loc) => (
           <section key={loc.id} className="rounded-2xl bg-card p-4 text-card-foreground shadow-pixel">
             <h2 className="font-display text-lg">{loc.name}</h2>
