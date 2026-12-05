@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import type { ClinicalCase, Question } from "./game/types";
+import type { ClinicalCase, Question, Source, Validation } from "./game/types";
 
 const input = z.object({
   kind: z.enum(["question", "case"]),
@@ -40,11 +40,12 @@ export const generateItem = createServerFn({ method: "POST" })
   });
 
 export interface ReviewPage {
+  validation?: Validation;
   title: string;
   summary: string;
   sections: { heading: string; body: string }[];
   memorize: string[];
-  sources: { name: string; updated: string }[];
+  sources: Source[];
 }
 
 export const generateReview = createServerFn({ method: "POST" })

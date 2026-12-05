@@ -10,16 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuditoriaRouteImport } from './routes/auditoria'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as PainelRouteImport } from './routes/painel'
 import { Route as MissaoLocalRouteImport } from './routes/missao.$local'
 import { Route as RevisaoIndexRouteImport } from './routes/revisao/index'
 import { Route as RevisaoAssuntoRouteImport } from './routes/revisao/$assunto'
 import { Route as RevisaoErrosRouteImport } from './routes/revisao/erros'
+import { Route as ApiWorkflowsWorkflowIdStepsRouteImport } from './routes/api/workflows/$workflowId/steps'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuditoriaRoute = AuditoriaRouteImport.update({
+  id: '/auditoria',
+  path: '/auditoria',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -52,73 +59,93 @@ const RevisaoErrosRoute = RevisaoErrosRouteImport.update({
   path: '/revisao/erros',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWorkflowsWorkflowIdStepsRoute =
+  ApiWorkflowsWorkflowIdStepsRouteImport.update({
+    id: '/api/workflows/$workflowId/steps',
+    path: '/api/workflows/$workflowId/steps',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auditoria': typeof AuditoriaRoute
   '/auth': typeof AuthRoute
   '/painel': typeof PainelRoute
   '/missao/$local': typeof MissaoLocalRoute
   '/revisao/$assunto': typeof RevisaoAssuntoRoute
   '/revisao/erros': typeof RevisaoErrosRoute
   '/revisao/': typeof RevisaoIndexRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auditoria': typeof AuditoriaRoute
   '/auth': typeof AuthRoute
   '/painel': typeof PainelRoute
   '/missao/$local': typeof MissaoLocalRoute
   '/revisao/$assunto': typeof RevisaoAssuntoRoute
   '/revisao/erros': typeof RevisaoErrosRoute
   '/revisao': typeof RevisaoIndexRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auditoria': typeof AuditoriaRoute
   '/auth': typeof AuthRoute
   '/painel': typeof PainelRoute
   '/missao/$local': typeof MissaoLocalRoute
   '/revisao/$assunto': typeof RevisaoAssuntoRoute
   '/revisao/erros': typeof RevisaoErrosRoute
   '/revisao/': typeof RevisaoIndexRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auditoria'
     | '/auth'
     | '/painel'
     | '/missao/$local'
     | '/revisao/$assunto'
     | '/revisao/erros'
     | '/revisao/'
+    | '/api/workflows/$workflowId/steps'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auditoria'
     | '/auth'
     | '/painel'
     | '/missao/$local'
     | '/revisao/$assunto'
     | '/revisao/erros'
     | '/revisao'
+    | '/api/workflows/$workflowId/steps'
   id:
     | '__root__'
     | '/'
+    | '/auditoria'
     | '/auth'
     | '/painel'
     | '/missao/$local'
     | '/revisao/$assunto'
     | '/revisao/erros'
     | '/revisao/'
+    | '/api/workflows/$workflowId/steps'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuditoriaRoute: typeof AuditoriaRoute
   AuthRoute: typeof AuthRoute
   PainelRoute: typeof PainelRoute
   MissaoLocalRoute: typeof MissaoLocalRoute
   RevisaoAssuntoRoute: typeof RevisaoAssuntoRoute
   RevisaoErrosRoute: typeof RevisaoErrosRoute
   RevisaoIndexRoute: typeof RevisaoIndexRoute
+  ApiWorkflowsWorkflowIdStepsRoute: typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -128,6 +155,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auditoria': {
+      id: '/auditoria'
+      path: '/auditoria'
+      fullPath: '/auditoria'
+      preLoaderRoute: typeof AuditoriaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -172,17 +206,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RevisaoErrosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/workflows/$workflowId/steps': {
+      id: '/api/workflows/$workflowId/steps'
+      path: '/api/workflows/$workflowId/steps'
+      fullPath: '/api/workflows/$workflowId/steps'
+      preLoaderRoute: typeof ApiWorkflowsWorkflowIdStepsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuditoriaRoute: AuditoriaRoute,
   AuthRoute: AuthRoute,
   PainelRoute: PainelRoute,
   MissaoLocalRoute: MissaoLocalRoute,
   RevisaoAssuntoRoute: RevisaoAssuntoRoute,
   RevisaoErrosRoute: RevisaoErrosRoute,
   RevisaoIndexRoute: RevisaoIndexRoute,
+  ApiWorkflowsWorkflowIdStepsRoute: ApiWorkflowsWorkflowIdStepsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

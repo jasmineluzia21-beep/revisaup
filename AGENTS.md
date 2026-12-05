@@ -35,3 +35,6 @@ use the editor.
 - Questions and clinical cases are generated per request by the AI gateway (`openai/gpt-6.1-terra`, Responses, strict JSON schema) in `src/lib/tutor.server.ts`. Why: endless varied content; terra is allowed by the workspace retention policy.
 - Signed-in players' progress syncs to `public.game_progress` (jsonb state per user) from `src/lib/game/store.tsx`; localStorage stays as offline cache, and on sign-in the save with more XP wins. Why: play without account, continue across browsers with one.
 - Topic review pages (/revisao/$assunto) are AI-generated on first open and cached per topic in localStorage. Why: no extra table; the player can request a new version.
+
+- Scientific provenance and eligibility rules live in src/lib/science; sources and generated items are persisted in Cloud with server-controlled status. Why: model output cannot self-certify or bypass suspension.
+- Official document monitoring runs exclusively in the hourly source-monitor App Workflow; database triggers invalidate dependent items on source changes and reports. Why: monitoring continues without an open browser and invalidation is atomic.

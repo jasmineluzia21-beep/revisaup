@@ -6,7 +6,7 @@ import { lovable } from "@/integrations/lovable";
 import { useGame } from "@/lib/game/store";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Entrar — Rota do Ciclo Clínico" }, { name: "description", content: "Entre para salvar seu progresso em qualquer navegador." }] }),
+  head: () => ({ meta: [{ title: "Entrar — Rota do Ciclo Clínico" }, { name: "description", content: "Entre para salvar seu progresso em qualquer navegador." }, { property: "og:title", content: "Entrar — Rota do Ciclo Clínico" }, { property: "og:description", content: "Salve XP, missões e pontos fracos na sua conta." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: AuthPage,
 });
 

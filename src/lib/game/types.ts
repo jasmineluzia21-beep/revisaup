@@ -9,12 +9,16 @@ export interface Explanation {
   practice: string;
 }
 
+export interface Validation { id: string; status: "draft" | "source_checked" | "human_reviewed" | "needs_update"; checkedAt: string; }
+
 export interface Source {
+  sourceId?: string; institution?: string; url?: string; documentUpdated?: string; checkedAt?: string | null; section?: string; quote?: string; supports?: string;
   name: string;
   updated: string;
 }
 
 export interface Question {
+  validation?: Validation; discipline?: string; difficulty?: number; objective?: string; category?: string; context?: string;
   topic: string;
   subtopic: string;
   stem: string;

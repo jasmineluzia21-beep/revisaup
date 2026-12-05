@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { CheckCircle2, XCircle, BookMarked } from "lucide-react";
+import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { ScientificSources } from "./ScientificSources";
+import { itemAvailable } from "@/lib/science/audit.functions";
+import { canUseItem, SAFETY_MESSAGE } from "@/lib/science/rules";
 import type { Question } from "@/lib/game/types";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -18,13 +22,22 @@ export function QuestionCard({
   nextLabel: string;
 }) {
   const [picked, setPicked] = useState<number | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [blocked, setBlocked] = useState("");
+  const available = useServerFn(itemAvailable);
   const answered = picked !== null;
   const correct = picked === question.correctIndex;
 
-  function choose(i: number) {
-    if (answered) return;
-    setPicked(i);
-    onAnswer(i === question.correctIndex);
+  async function choose(i: number) {
+    if (answered || checking || blocked) return;
+    if (!question.validation || !canUseItem(question.validation.status, false)) { setBlocked(SAFETY_MESSAGE); return; }
+    setChecking(true);
+    try {
+      if (!(await available({ data: { id: question.validation.id } }))) { setBlocked("Questão suspensa para nova conferência documental."); return; }
+      setPicked(i);
+      onAnswer(i === question.correctIndex);
+    } catch { setBlocked("Não foi possível confirmar a validade da questão. Nenhum ponto foi alterado."); }
+    finally { setChecking(false); }
   }
 
   return (
@@ -38,13 +51,13 @@ export function QuestionCard({
           const isRight = i === question.correctIndex;
           const isPicked = i === picked;
           return (
-            <button
+            <Button
               key={i}
               type="button"
-              onClick={() => choose(i)}
-              disabled={answered}
+              onClick={() => void choose(i)}
+              disabled={answered || checking || Boolean(blocked)}
               className={cn(
-                "grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-xl border-2 border-border bg-muted/40 p-3 text-left transition",
+                "h-auto whitespace-normal grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-xl border-2 border-border bg-muted/40 p-3 text-left transition",
                 !answered && "hover:border-primary hover:bg-primary/10",
                 answered && isRight && "border-success bg-success/15",
                 answered && isPicked && !isRight && "border-destructive bg-destructive/10",
@@ -56,15 +69,23 @@ export function QuestionCard({
               </span>
               <span className="min-w-0">
                 <span className="block">{opt}</span>
-                {answered && (isRight || isPicked) && (
+                {checking && <p role="status" className="mt-3 flex items-center gap-2 text-sm"><Loader2 className="size-4 animate-spin" /> Conferindo validade…</p>}
+      {blocked && <p role="alert" className="mt-3 text-sm text-destructive">{blocked}</p>}
+      <ScientificSources sources={question.sources} {...(question.validation ? { validation: question.validation } : {})} onReported={() => setBlocked("Questão suspensa após relato; aguarda nova conferência.")} />
+      {question.objective && <p className="mt-2 text-xs text-muted-foreground">{question.discipline} · Dificuldade {question.difficulty} · {question.category === "clinical" ? "Clínico e normativo" : "Conhecimento fundamental"} · {question.context}<br />Objetivo: {question.objective}</p>}
+      {answered && (isRight || isPicked) && (
                   <span className="mt-1 block text-sm text-muted-foreground">{question.optionNotes[i]}</span>
                 )}
               </span>
-            </button>
+            </Button>
           );
         })}
       </div>
 
+      {checking && <p role="status" className="mt-3 flex items-center gap-2 text-sm"><Loader2 className="size-4 animate-spin" /> Conferindo validade…</p>}
+      {blocked && <p role="alert" className="mt-3 text-sm text-destructive">{blocked}</p>}
+      <ScientificSources sources={question.sources} {...(question.validation ? { validation: question.validation } : {})} onReported={() => setBlocked("Questão suspensa após relato; aguarda nova conferência.")} />
+      {question.objective && <p className="mt-2 text-xs text-muted-foreground">{question.discipline} · Dificuldade {question.difficulty} · {question.category === "clinical" ? "Clínico e normativo" : "Conhecimento fundamental"} · {question.context}<br />Objetivo: {question.objective}</p>}
       {answered && (
         <div className="mt-5 animate-in fade-in zoom-in-95">
           {correct ? (
@@ -85,13 +106,7 @@ export function QuestionCard({
               <p className="text-xs text-muted-foreground">Esse assunto voltará numa revisão até você dominá-lo.</p>
             </div>
           )}
-          {question.sources.length > 0 && (
-            <div className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
-              <BookMarked className="mt-0.5 size-3.5 shrink-0" />
-              <span>Fontes: {question.sources.map((s) => `${s.name} (${s.updated})`).join("; ")}. Conteúdo gerado por IA: confira na fonte original.</span>
-            </div>
-          )}
-          <Button className="mt-4 w-full font-bold" size="lg" onClick={onNext}>{nextLabel}</Button>
+          <Button className="mt-4 w-full font-bold" size="lg" disabled={Boolean(blocked)} onClick={onNext}>{nextLabel}</Button>
         </div>
       )}
     </div>

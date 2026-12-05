@@ -16,19 +16,161 @@ export type Database = {
     Tables: {
       game_progress: {
         Row: {
-          state: Json
+          state: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          state?: Json
+          state?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
-          state?: Json
+          state?: NonNullable<Json>
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      science_reviewers: {
+        Row: {
+          can_review: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          can_review?: boolean
+          user_id: string
+        }
+        Update: {
+          can_review?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
+      scientific_items: {
+        Row: {
+          audit_note: string
+          checked_at: string | null
+          content: NonNullable<Json>
+          created_at: string
+          id: string
+          kind: string
+          source_ids: string[]
+          status: string
+          suspended: boolean
+          topic: string
+        }
+        ComputedFields: never
+        Insert: {
+          audit_note?: string
+          checked_at?: string | null
+          content: NonNullable<Json>
+          created_at?: string
+          id?: string
+          kind: string
+          source_ids: string[]
+          status?: string
+          suspended?: boolean
+          topic: string
+        }
+        Update: {
+          audit_note?: string
+          checked_at?: string | null
+          content?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          kind?: string
+          source_ids?: string[]
+          status?: string
+          suspended?: boolean
+          topic?: string
+        }
+        Relationships: []
+      }
+      scientific_reports: {
+        Row: {
+          created_at: string
+          id: string
+          item_id: string
+          reason: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          item_id: string
+          reason: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item_id?: string
+          reason?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scientific_reports_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "scientific_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scientific_sources: {
+        Row: {
+          checked_at: string | null
+          document: string
+          document_updated: string
+          fingerprint: string
+          id: string
+          institution: string
+          last_attempt: string | null
+          name: string
+          note: string
+          status: string
+          topics: string[]
+          url: string
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string | null
+          document?: string
+          document_updated?: string
+          fingerprint?: string
+          id: string
+          institution: string
+          last_attempt?: string | null
+          name: string
+          note?: string
+          status?: string
+          topics: string[]
+          url: string
+          version?: string
+        }
+        Update: {
+          checked_at?: string | null
+          document?: string
+          document_updated?: string
+          fingerprint?: string
+          id?: string
+          institution?: string
+          last_attempt?: string | null
+          name?: string
+          note?: string
+          status?: string
+          topics?: string[]
+          url?: string
+          version?: string
         }
         Relationships: []
       }
@@ -37,7 +179,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_science_reviewer: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

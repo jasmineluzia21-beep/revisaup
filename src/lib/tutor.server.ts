@@ -1,10 +1,13 @@
 import { generateResponse, GatewayError } from "@lovable.dev/ai-gateway";
 
+const sourceSchema = { type: "object", additionalProperties: false, required: ["sourceId", "section", "quote", "supports"], properties: { sourceId: { type: "string" }, section: { type: "string" }, quote: { type: "string" }, supports: { type: "string" } } } as const;
+
 const questionSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["topic", "subtopic", "stem", "options", "correctIndex", "optionNotes", "explanation", "sources"],
+  required: ["topic", "subtopic", "stem", "options", "correctIndex", "optionNotes", "explanation", "sources", "discipline", "difficulty", "objective", "category", "context"],
   properties: {
+    discipline: { type: "string" }, difficulty: { type: "integer" }, objective: { type: "string" }, category: { type: "string", enum: ["fundamental", "clinical"] }, context: { type: "string" },
     topic: { type: "string" },
     subtopic: { type: "string" },
     stem: { type: "string" },
@@ -26,12 +29,7 @@ const questionSchema = {
     },
     sources: {
       type: "array",
-      items: {
-        type: "object",
-        additionalProperties: false,
-        required: ["name", "updated"],
-        properties: { name: { type: "string" }, updated: { type: "string" } },
-      },
+      items: sourceSchema,
     },
   },
 } as const;
@@ -68,7 +66,8 @@ Regras:
 - optionNotes: uma nota curta por alternativa, dizendo por que está certa ou errada.
 - explanation: concept (conceito avaliado), whyWrong (por que as erradas estão erradas), correctAnswer, mechanism (mecanismo detalhado e didático), memorize (o que memorizar, em 1-3 frases), practice (como aparece na prática).
 - Priorize protocolos brasileiros vigentes (Ministério da Saúde, PCDTs, Cadernos de Atenção Básica, PNI, sociedades brasileiras como SBD, SBC, SBPT, SBEM, SBN, FEBRASGO, SBP), depois OMS/OPAS e livros-texto (Guyton, Robbins, Katzung, Harrison, Porto).
-- sources: 1 a 3 fontes REAIS que você conhece com segurança, com o ano/edição em "updated" (ex.: "Diretrizes da SBD, 2024", "Guyton & Hall, 14ª ed., 2021"). Nunca invente diretriz, recomendação, número ou referência. Se não tiver certeza de um valor numérico, não o use.
+- sources: apenas documentos originais fornecidos neste pedido, com sourceId e trecho literal. Nunca invente diretriz, recomendação, número, página ou referência. Se o documento não sustentar o conceito, não complete com suposições.
+- Informe discipline, difficulty, objective, category (fundamental ou clinical) e context (SUS, hospitalar ou internacional). Pacientes fictícios exclusivamente educacionais, sem substituir supervisão profissional.
 - Seja objetivo: enunciado de até 90 palavras, explicações curtas e claras.`;
 
 function difficultyText(d: number): string {
@@ -113,7 +112,8 @@ function baseContext(i: GenInput): string {
 }
 
 export async function makeQuestion(i: GenInput) {
-  return ask(`${baseContext(i)}\nGere UMA questão de múltipla escolha (pode ser situação-problema curta).`, "question", questionSchema);
+  const { groundedGeneration } = await import("./science/generation.server");
+  return groundedGeneration(`${baseContext(i)}\nGere UMA questão de múltipla escolha (pode ser situação-problema curta).`, "question", questionSchema, i.topic, ask);
 }
 
 const COMPLEX_CASE = `Gere UM caso clínico COMPLEXO de emergência, integrado e de alta dificuldade, com paciente fictício que tem pelo menos 2 comorbidades relevantes que interagem com o quadro agudo (ex.: DM2 + DRC, IC + DPOC, gestante com hipertensão). Preencha patient, queixa principal, HDA, antecedentes (com medicações em uso), sinais vitais com instabilidade, exame físico e labs ("Aguardando resultados" se ainda não houver). Crie exatamente 5 steps, cada um com uma pergunta sobre MECANISMO:
@@ -125,15 +125,17 @@ const COMPLEX_CASE = `Gere UM caso clínico COMPLEXO de emergência, integrado e
 newInfo do step 1 deve ser string vazia; nos demais, descreva as novas informações liberadas (resultados, evolução horas depois, resposta ao tratamento).`;
 
 export async function makeCase(i: GenInput) {
-  if (i.complex) return ask(`${baseContext(i)}\n${COMPLEX_CASE}`, "clinical_case", caseSchema);
-  return ask(
+  const { groundedGeneration } = await import("./science/generation.server");
+  if (i.complex) return groundedGeneration(`${baseContext(i)}\n${COMPLEX_CASE}`, "clinical_case", caseSchema, i.topic, ask);
+  return groundedGeneration(
     `${baseContext(i)}\nGere UM caso clínico progressivo com paciente fictício: patient (idade, sexo, contexto), queixa principal, HDA, antecedentes, sinais vitais, exame físico e labs ("Não solicitados ainda" se não houver). Crie exatamente 3 steps: 1) hipótese diagnóstica, 2) fisiopatologia/interpretação de exame, 3) princípios gerais de manejo e mecanismo do tratamento. newInfo do step 1 deve ser string vazia; nos demais, novas informações liberadas (ex.: resultado de exames, evolução).`,
     "clinical_case",
-    caseSchema,
+    caseSchema, i.topic, ask,
   );
 }
 
 export function friendlyError(e: unknown): string {
+  if (e instanceof Error && e.message === "Não encontrei fundamentação documental suficiente para validar esta questão.") return e.message;
   if (e instanceof GatewayError) {
     console.error("AI gateway error", e.code, e.httpStatus);
     if (e.httpStatus === 429) return "Muitos pedidos ao professor agora. Aguarde alguns segundos e tente de novo.";
@@ -163,18 +165,14 @@ const reviewSchema = {
     memorize: { type: "array", items: { type: "string" } },
     sources: {
       type: "array",
-      items: {
-        type: "object",
-        additionalProperties: false,
-        required: ["name", "updated"],
-        properties: { name: { type: "string" }, updated: { type: "string" } },
-      },
+      items: sourceSchema,
     },
   },
 } as const;
 
 export async function makeReview(topic: string) {
-  return ask(
+  const { groundedGeneration } = await import("./science/generation.server");
+  return groundedGeneration(
     `Escreva uma PÁGINA DE REVISÃO detalhada sobre "${topic}" para estudante que vai entrar no ciclo clínico. Ignore o limite de tamanho das questões: aqui as explicações devem ser completas (cada seção com 120-250 palavras, parágrafos separados por \\n).
 summary: 2-3 frases com a ideia central.
 sections, nesta ordem (adapte o título se o assunto for um fundamento ou exame):
@@ -187,6 +185,6 @@ sections, nesta ordem (adapte o título se o assunto for um fundamento ou exame)
 memorize: 4-6 pontos curtos.
 sources: 2 a 5 fontes REAIS (protocolos brasileiros primeiro, depois OMS/OPAS e livros-texto) com edição/ano em "updated". Não invente nada.`,
     "review_page",
-    reviewSchema,
+    reviewSchema, topic, ask,
   );
 }

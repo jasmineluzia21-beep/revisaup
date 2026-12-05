@@ -20,6 +20,7 @@ export const Route = createFileRoute("/revisao/erros")({
       { name: "description", content: "Treine só os assuntos que você mais erra, com questões focadas." },
       { property: "og:title", content: "Meus pontos fracos — Rota do Ciclo Clínico" },
       { property: "og:description", content: "Questões focadas nos assuntos que você mais erra." },
+      { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Erros,
@@ -38,7 +39,8 @@ function Erros() {
 
   const mutation = useMutation({
     mutationFn: async () => {
-      const topic = selected[Math.floor(Math.random() * selected.length)]!;
+      const topic = selected[Math.floor(Math.random() * selected.length)];
+      if (!topic) throw new Error("Selecione um assunto para treinar.");
       const stat = state.topics[topic];
       const res = await gen({
         data: {
