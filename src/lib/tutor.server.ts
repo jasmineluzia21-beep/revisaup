@@ -1,13 +1,41 @@
 import { generateResponse, GatewayError } from "@lovable.dev/ai-gateway";
 
-const sourceSchema = { type: "object", additionalProperties: false, required: ["sourceId", "section", "quote", "supports"], properties: { sourceId: { type: "string" }, section: { type: "string" }, quote: { type: "string" }, supports: { type: "string" } } } as const;
+const sourceSchema = {
+  type: "object",
+  additionalProperties: false,
+  required: ["sourceId", "section", "quote", "supports"],
+  properties: {
+    sourceId: { type: "string" },
+    section: { type: "string" },
+    quote: { type: "string" },
+    supports: { type: "string" },
+  },
+} as const;
 
 const questionSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["topic", "subtopic", "stem", "options", "correctIndex", "optionNotes", "explanation", "sources", "discipline", "difficulty", "objective", "category", "context"],
+  required: [
+    "topic",
+    "subtopic",
+    "stem",
+    "options",
+    "correctIndex",
+    "optionNotes",
+    "explanation",
+    "sources",
+    "discipline",
+    "difficulty",
+    "objective",
+    "category",
+    "context",
+  ],
   properties: {
-    discipline: { type: "string" }, difficulty: { type: "integer" }, objective: { type: "string" }, category: { type: "string", enum: ["fundamental", "clinical"] }, context: { type: "string" },
+    discipline: { type: "string" },
+    difficulty: { type: "integer" },
+    objective: { type: "string" },
+    category: { type: "string", enum: ["fundamental", "clinical"] },
+    context: { type: "string" },
     topic: { type: "string" },
     subtopic: { type: "string" },
     stem: { type: "string" },
@@ -37,7 +65,17 @@ const questionSchema = {
 const caseSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["title", "patient", "chiefComplaint", "hpi", "history", "vitals", "exam", "labs", "steps"],
+  required: [
+    "title",
+    "patient",
+    "chiefComplaint",
+    "hpi",
+    "history",
+    "vitals",
+    "exam",
+    "labs",
+    "steps",
+  ],
   properties: {
     title: { type: "string" },
     patient: { type: "string" },
@@ -71,11 +109,17 @@ Regras:
 - Seja objetivo: enunciado de até 90 palavras, explicações curtas e claras.`;
 
 function difficultyText(d: number): string {
-  return d <= 1 ? "básica (ciclo básico)" : d === 2 ? "intermediária" : "avançada (integração de conceitos)";
+  return d <= 1
+    ? "básica (ciclo básico)"
+    : d === 2
+      ? "intermediária"
+      : "avançada (integração de conceitos)";
 }
 
 function extractText(res: unknown): string {
-  const r = res as { output?: Array<{ type?: string; content?: Array<{ type?: string; text?: string }> }> };
+  const r = res as {
+    output?: Array<{ type?: string; content?: Array<{ type?: string; text?: string }> }>;
+  };
   let out = "";
   for (const item of r.output ?? []) {
     if (item.type !== "message") continue;
@@ -89,7 +133,14 @@ async function ask(prompt: string, name: string, schema: object): Promise<unknow
     model: "openai/gpt-6.1-terra",
     instructions: TEACHER,
     input: prompt,
-    text: { format: { type: "json_schema", name, schema: schema as Record<string, unknown>, strict: true } },
+    text: {
+      format: {
+        type: "json_schema",
+        name,
+        schema: schema as Record<string, unknown>,
+        strict: true,
+      },
+    },
   });
   return JSON.parse(extractText(res));
 }
@@ -107,13 +158,21 @@ function baseContext(i: GenInput): string {
   const review = i.reviewOf
     ? `\nEste é um item de REVISÃO: o aluno errou antes sobre "${i.reviewOf}". Crie uma questão semelhante sobre esse mesmo conceito, com outro enunciado.`
     : "";
-  const avoid = i.avoid.length ? `\nNão repita estes enunciados recentes: ${i.avoid.slice(-6).join(" | ")}` : "";
+  const avoid = i.avoid.length
+    ? `\nNão repita estes enunciados recentes: ${i.avoid.slice(-6).join(" | ")}`
+    : "";
   return `Cenário: ${i.focus}. Assunto: ${i.topic}. Dificuldade: ${difficultyText(i.difficulty)}.${review}${avoid}`;
 }
 
 export async function makeQuestion(i: GenInput) {
   const { groundedGeneration } = await import("./science/generation.server");
-  return groundedGeneration(`${baseContext(i)}\nGere UMA questão de múltipla escolha (pode ser situação-problema curta).`, "question", questionSchema, i.topic, ask);
+  return groundedGeneration(
+    `${baseContext(i)}\nGere UMA questão de múltipla escolha (pode ser situação-problema curta).`,
+    "question",
+    questionSchema,
+    i.topic,
+    ask,
+  );
 }
 
 const COMPLEX_CASE = `Gere UM caso clínico COMPLEXO de emergência, integrado e de alta dificuldade, com paciente fictício que tem pelo menos 2 comorbidades relevantes que interagem com o quadro agudo (ex.: DM2 + DRC, IC + DPOC, gestante com hipertensão). Preencha patient, queixa principal, HDA, antecedentes (com medicações em uso), sinais vitais com instabilidade, exame físico e labs ("Aguardando resultados" se ainda não houver). Crie exatamente 5 steps, cada um com uma pergunta sobre MECANISMO:
@@ -126,20 +185,35 @@ newInfo do step 1 deve ser string vazia; nos demais, descreva as novas informaç
 
 export async function makeCase(i: GenInput) {
   const { groundedGeneration } = await import("./science/generation.server");
-  if (i.complex) return groundedGeneration(`${baseContext(i)}\n${COMPLEX_CASE}`, "clinical_case", caseSchema, i.topic, ask);
+  if (i.complex)
+    return groundedGeneration(
+      `${baseContext(i)}\n${COMPLEX_CASE}`,
+      "clinical_case",
+      caseSchema,
+      i.topic,
+      ask,
+    );
   return groundedGeneration(
     `${baseContext(i)}\nGere UM caso clínico progressivo com paciente fictício: patient (idade, sexo, contexto), queixa principal, HDA, antecedentes, sinais vitais, exame físico e labs ("Não solicitados ainda" se não houver). Crie exatamente 3 steps: 1) hipótese diagnóstica, 2) fisiopatologia/interpretação de exame, 3) princípios gerais de manejo e mecanismo do tratamento. newInfo do step 1 deve ser string vazia; nos demais, novas informações liberadas (ex.: resultado de exames, evolução).`,
     "clinical_case",
-    caseSchema, i.topic, ask,
+    caseSchema,
+    i.topic,
+    ask,
   );
 }
 
 export function friendlyError(e: unknown): string {
-  if (e instanceof Error && e.message === "Não encontrei fundamentação documental suficiente para validar esta questão.") return e.message;
+  if (
+    e instanceof Error &&
+    e.message === "Não encontrei fundamentação documental suficiente para validar esta questão."
+  )
+    return e.message;
   if (e instanceof GatewayError) {
     console.error("AI gateway error", e.code, e.httpStatus);
-    if (e.httpStatus === 429) return "Muitos pedidos ao professor agora. Aguarde alguns segundos e tente de novo.";
-    if (e.httpStatus === 402) return "Os créditos de IA acabaram. Adicione créditos para continuar.";
+    if (e.httpStatus === 429)
+      return "Muitos pedidos ao professor agora. Aguarde alguns segundos e tente de novo.";
+    if (e.httpStatus === 402)
+      return "Os créditos de IA acabaram. Adicione créditos para continuar.";
   } else {
     console.error(e);
   }
@@ -183,8 +257,10 @@ sections, nesta ordem (adapte o título se o assunto for um fundamento ou exame)
 5) "Farmacologia: mecanismos de ação" – classes principais, alvo e efeito adverso por mecanismo;
 6) "Na prática clínica" – como isso aparece no atendimento.
 memorize: 4-6 pontos curtos.
-sources: 2 a 5 fontes REAIS (protocolos brasileiros primeiro, depois OMS/OPAS e livros-texto) com edição/ano em "updated". Não invente nada.`,
+sources: somente os documentos fornecidos, indicando sourceId, Página N e seção real, trecho literal e parte da explicação sustentada. Não invente referências e não extrapole o que os documentos sustentam.`,
     "review_page",
-    reviewSchema, topic, ask,
+    reviewSchema,
+    topic,
+    ask,
   );
 }

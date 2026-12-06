@@ -58,6 +58,7 @@ export type Database = {
           id: string
           kind: string
           source_ids: string[]
+          source_versions: NonNullable<Json>
           status: string
           suspended: boolean
           topic: string
@@ -71,6 +72,7 @@ export type Database = {
           id?: string
           kind: string
           source_ids: string[]
+          source_versions?: NonNullable<Json>
           status?: string
           suspended?: boolean
           topic: string
@@ -83,6 +85,7 @@ export type Database = {
           id?: string
           kind?: string
           source_ids?: string[]
+          source_versions?: NonNullable<Json>
           status?: string
           suspended?: boolean
           topic?: string
@@ -121,6 +124,45 @@ export type Database = {
             columns: ["item_id"]
             isOneToOne: false
             referencedRelation: "scientific_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scientific_source_versions: {
+        Row: {
+          checked_at: string | null
+          document: string
+          fingerprint: string
+          id: string
+          replaced_at: string
+          source_id: string
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string | null
+          document: string
+          fingerprint: string
+          id?: string
+          replaced_at?: string
+          source_id: string
+          version: string
+        }
+        Update: {
+          checked_at?: string | null
+          document?: string
+          fingerprint?: string
+          id?: string
+          replaced_at?: string
+          source_id?: string
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scientific_source_versions_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "scientific_sources"
             referencedColumns: ["id"]
           },
         ]

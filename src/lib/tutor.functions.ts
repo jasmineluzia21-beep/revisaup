@@ -29,7 +29,11 @@ export const generateItem = createServerFn({ method: "POST" })
     try {
       if (data.kind === "case") {
         const c = checkedCaseSchema.parse(await makeCase(data));
-        if (c.steps.length !== (data.complex ? 5 : 3) || !c.steps.every((s) => validQuestion(s.question))) throw new Error("bad case");
+        if (
+          c.steps.length !== (data.complex ? 5 : 3) ||
+          !c.steps.every((s) => validQuestion(s.question))
+        )
+          throw new Error("bad case");
         return { kind: "case", clinicalCase: c };
       }
       const q = checkedQuestionSchema.parse(await makeQuestion(data));

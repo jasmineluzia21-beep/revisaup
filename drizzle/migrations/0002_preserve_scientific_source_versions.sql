@@ -1,0 +1,10 @@
+CREATE TABLE public.scientific_source_versions (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), source_id text NOT NULL REFERENCES public.scientific_sources(id), fingerprint text NOT NULL, document text NOT NULL, version text NOT NULL, checked_at timestamptz, replaced_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT ON public.scientific_source_versions TO authenticated;
+GRANT ALL ON public.scientific_source_versions TO service_role;
+ALTER TABLE public.scientific_source_versions ENABLE ROW LEVEL SECURITY;
+CREATE POLICY versions_reviewer ON public.scientific_source_versions FOR SELECT TO authenticated USING(public.is_science_reviewer());
+CREATE FUNCTION public.archive_scientific_source() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$ BEGIN IF OLD.fingerprint <> '' AND OLD.fingerprint <> NEW.fingerprint THEN INSERT INTO public.scientific_source_versions(source_id,fingerprint,document,version,checked_at) VALUES (OLD.id,OLD.fingerprint,OLD.document,OLD.version,OLD.checked_at); END IF; RETURN NEW; END $$;
+CREATE TRIGGER archive_scientific_source BEFORE UPDATE ON public.scientific_sources FOR EACH ROW EXECUTE FUNCTION public.archive_scientific_source();
+ALTER TABLE public.scientific_items ADD COLUMN source_versions jsonb NOT NULL DEFAULT '{}'::jsonb;
+CREATE FUNCTION public.guard_scientific_item_sources() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$ DECLARE source_id text; BEGIN IF NEW.status IN ('source_checked','human_reviewed') THEN IF cardinality(NEW.source_ids)=0 THEN RAISE EXCEPTION 'Scientific sources required'; END IF; FOREACH source_id IN ARRAY NEW.source_ids LOOP IF NOT EXISTS(SELECT 1 FROM public.scientific_sources s WHERE s.id=source_id AND s.status IN ('source_checked','human_reviewed') AND s.fingerprint<>'' AND NEW.source_versions ->> s.id = s.fingerprint) THEN RAISE EXCEPTION 'Scientific source changed or unverified'; END IF; END LOOP; END IF; RETURN NEW; END $$;
+CREATE TRIGGER scientific_item_guard BEFORE INSERT OR UPDATE ON public.scientific_items FOR EACH ROW EXECUTE FUNCTION public.guard_scientific_item_sources();
