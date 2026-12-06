@@ -13,8 +13,8 @@ export async function readOriginal(url: string) {
   const bytes=new Uint8Array(await response.arrayBuffer()); if(bytes.length>8000000) throw new Error('Documento acima do limite');
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(x=>x.toString(16).padStart(2,'0')).join('');
   if(new TextDecoder().decode(bytes.subarray(0,5))!=='%PDF-') throw new Error('A fonte não retornou o documento PDF original');
-  const pdf=await getDocumentProxy(bytes,{maxImageSize:1,isEvalSupported:false});
-  try { if(pdf.numPages>150) throw new Error('Documento muito extenso'); const {text}=await extractText(pdf,{mergePages:false}); const document=text.map((p,i)=>`PÁGINA ${i+1}\n${p}`).join('\n'); if(document.length<1500) throw new Error('Texto documental insuficiente'); return {hash,document}; } finally { await pdf.destroy(); }
+  const pdf=await getDocumentProxy(bytes,{maxImageSize:1});
+  if(pdf.numPages>150) throw new Error('Documento muito extenso'); const {text}=await extractText(pdf,{mergePages:false}); const document=text.map((p,i)=>`PÁGINA ${i+1}\n${p}`).join('\n'); if(document.length<1500) throw new Error('Texto documental insuficiente'); return {hash,document};
 }
 export async function checkSource(id: string, initial: boolean) {
   const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
