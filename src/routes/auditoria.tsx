@@ -215,6 +215,7 @@ function Audit() {
                             </strong>{" "}
                             · {s.name}
                           </p>
+                          <p className="text-muted-foreground">{s.institution}</p>
                           <p className="text-muted-foreground">
                             {s.version} · Documento: {s.document_updated} · Conferência:{" "}
                             {s.checked_at
