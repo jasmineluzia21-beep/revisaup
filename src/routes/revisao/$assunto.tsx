@@ -5,8 +5,6 @@ import { ArrowLeft, BookMarked, Loader2, RefreshCw } from "lucide-react";
 import { Hud } from "@/components/game/Hud";
 import { Button } from "@/components/ui/button";
 import { topicBySlug } from "@/lib/game/content";
-import { ScientificSources } from "@/components/game/ScientificSources";
-import { itemAvailable } from "@/lib/science/audit.functions";
 import { generateReview, type ReviewPage } from "@/lib/tutor.functions";
 
 export const Route = createFileRoute("/revisao/$assunto")({
@@ -34,13 +32,12 @@ export const Route = createFileRoute("/revisao/$assunto")({
   component: Revisao,
 });
 
-const CACHE = "rota-revisao-documental-v1:";
+const CACHE = "rota-revisao:";
 
 function Revisao() {
   const { topic, locationName } = Route.useLoaderData();
   const { assunto } = Route.useParams();
   const gen = useServerFn(generateReview);
-  const available = useServerFn(itemAvailable);
   const [page, setPage] = useState<ReviewPage | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -49,7 +46,7 @@ function Revisao() {
     setError("");
     if (!force) {
       const cached = localStorage.getItem(CACHE + assunto);
-      if (cached) { try { const saved = JSON.parse(cached) as ReviewPage; if (saved.validation && await available({ data: { id: saved.validation.id } })) { setPage(saved); return; } localStorage.removeItem(CACHE + assunto); } catch { localStorage.removeItem(CACHE + assunto); } }
+      if (cached) { setPage(JSON.parse(cached) as ReviewPage); return; }
     }
     setLoading(true);
     setPage(null);
@@ -89,13 +86,11 @@ function Revisao() {
         {error && (
           <div className="space-y-3 rounded-2xl bg-card p-6 text-card-foreground shadow-pixel">
             <p>{error}</p>
-            <Link to="/auditoria" search={{ stage: "2", q: topic }} className="block text-sm underline">Ver pendências deste assunto</Link>
             <Button onClick={() => void load(true)}>Tentar novamente</Button>
           </div>
         )}
         {page && (
           <article className="space-y-4">
-            <ScientificSources sources={page.sources} {...(page.validation ? { validation: page.validation } : {})} onReported={() => { setPage(null); setError("Revisão suspensa para nova conferência."); localStorage.removeItem(CACHE + assunto); }} />
             <p className="rounded-2xl bg-primary/10 p-4 text-foreground">{page.summary}</p>
             {page.sections.map((s) => (
               <section key={s.heading} className="rounded-2xl bg-card p-5 text-card-foreground shadow-pixel">

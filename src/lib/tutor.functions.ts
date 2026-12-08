@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { checkedQuestionSchema, checkedCaseSchema, checkedReviewSchema } from "./science/schemas";
-import type { ClinicalCase, Question, Source, Validation } from "./game/types";
+import type { ClinicalCase, Question } from "./game/types";
 
 const input = z.object({
   kind: z.enum(["question", "case"]),
@@ -28,15 +27,11 @@ export const generateItem = createServerFn({ method: "POST" })
     const { makeQuestion, makeCase, friendlyError } = await import("./tutor.server");
     try {
       if (data.kind === "case") {
-        const c = checkedCaseSchema.parse(await makeCase(data));
-        if (
-          c.steps.length !== (data.complex ? 5 : 3) ||
-          !c.steps.every((s) => validQuestion(s.question))
-        )
-          throw new Error("bad case");
+        const c = (await makeCase(data)) as ClinicalCase;
+        if (!c.steps.length || !c.steps.every((s) => validQuestion(s.question))) throw new Error("bad case");
         return { kind: "case", clinicalCase: c };
       }
-      const q = checkedQuestionSchema.parse(await makeQuestion(data));
+      const q = (await makeQuestion(data)) as Question;
       if (!validQuestion(q)) throw new Error("bad question");
       return { kind: "question", question: q };
     } catch (e) {
@@ -45,12 +40,11 @@ export const generateItem = createServerFn({ method: "POST" })
   });
 
 export interface ReviewPage {
-  validation?: Validation;
   title: string;
   summary: string;
   sections: { heading: string; body: string }[];
   memorize: string[];
-  sources: Source[];
+  sources: { name: string; updated: string }[];
 }
 
 export const generateReview = createServerFn({ method: "POST" })
@@ -58,7 +52,7 @@ export const generateReview = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<{ page: ReviewPage } | { error: string }> => {
     const { makeReview, friendlyError } = await import("./tutor.server");
     try {
-      const page = checkedReviewSchema.parse(await makeReview(data.topic));
+      const page = (await makeReview(data.topic)) as ReviewPage;
       if (!page.sections.length) throw new Error("empty review");
       return { page };
     } catch (e) {
